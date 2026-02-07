@@ -1,0 +1,462 @@
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.awt.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+public class CarTest {
+
+    //Objects to test
+    Car volvo;
+    Car saab;
+    Scania scania;
+    CarTransporter transporter;
+
+    @BeforeEach
+    void setUP() {
+        volvo = new Volvo240();
+        saab= new Saab95();
+        scania = new Scania();
+        transporter = new CarTransporter();
+    }
+
+    //Testing that the constructor creates a car with correct settings
+    @Test
+    void testConstructorAndGetters() {
+        assertEquals(4, volvo.getNrDoors());
+        assertEquals(100, volvo.getEnginePower());
+        assertEquals(Color.black, volvo.getColor());
+        assertEquals("Volvo240", volvo.getModelName());
+        assertEquals(0, volvo.getCurrentSpeed());
+        assertEquals(0, volvo.getX());
+        assertEquals(0, volvo.getY());
+    }
+
+    //Tests that color can be changed
+    @Test
+    void testColor() {
+        volvo.setColor(Color.PINK);
+        assertEquals(Color.PINK, volvo.getColor());
+    }
+
+    //Tests startEngine and StopEngine
+    @Test
+    void TestStartAndStopEngine() {
+        volvo.startEngine();
+        assertEquals(0.1, volvo.getCurrentSpeed());
+
+        volvo.stopEngine();
+        assertEquals(0, volvo.getCurrentSpeed());
+    }
+
+    //Checks that start engine always sets speed to 0.1
+    @Test
+    void testEngineAlwaysSetsSpeed(){
+        volvo.gas(1);
+        volvo.startEngine();
+        assertEquals(0.1, volvo.getCurrentSpeed());
+
+    }
+    //Checks that gas increases with valid input and that gas cant decrease speed
+    @Test
+    void testGasValid() {
+        volvo.startEngine();
+        double initialSpeed = volvo.getCurrentSpeed();
+
+        volvo.gas(1);
+        assertTrue(initialSpeed < volvo.getCurrentSpeed());
+
+        double inSpeed = volvo.getCurrentSpeed();
+        volvo.gas(0.1);
+        assertFalse(inSpeed > volvo.getCurrentSpeed());
+    }
+
+
+    // Checks that gas rejects invalid inputs
+    @Test
+    void testGasInvalid1(){
+        volvo.startEngine();
+        double speedBefore = volvo.getCurrentSpeed();
+
+        volvo.gas(2);
+
+        assertTrue(volvo.getCurrentSpeed() > speedBefore);
+    }
+    @Test
+    void testGasInvalid() {
+        volvo.startEngine();
+        double speedBefore = volvo.getCurrentSpeed();
+
+        volvo.gas(-1);
+
+        assertEquals(speedBefore,volvo.getCurrentSpeed());
+
+    }
+
+    //Checks that speed never exceeds engine power
+    @Test
+    void testNotExceedingEnginePower(){
+        volvo.startEngine();
+        for (int i = 0; i < 100; i++) volvo.gas(1);
+        assertTrue(volvo.getEnginePower() >= volvo.getCurrentSpeed());
+    }
+    // Checks that brake reduces speed
+    @Test
+    void testBrake() {
+        volvo.startEngine();
+        volvo.gas(1);
+
+        double initialSpeed = volvo.getCurrentSpeed();
+        volvo.brake(1);
+
+        assertTrue(volvo.getCurrentSpeed() < initialSpeed);
+    }
+
+    //Checks that brake rejects invalid input
+    @Test
+    void testBrakesInvalid(){
+        volvo.startEngine();
+        volvo.gas(1);
+        double speedBefore = volvo.getCurrentSpeed();
+
+        volvo.brake(-1);
+        assertEquals(speedBefore, volvo.getCurrentSpeed());
+
+        volvo.brake(2);
+        assertTrue(volvo.getCurrentSpeed() < speedBefore);
+    }
+
+    //Checks that speed never becomes negative
+    @Test
+    void testBrakesStopsAtZero() {
+        volvo.startEngine();
+        for (int i = 0; i < 100; i++) volvo.brake(1);
+        assertEquals(0, volvo.getCurrentSpeed());
+    }
+
+    //Checks movement to different directions
+    @Test
+    void testMoveUP() {
+        volvo.startEngine();
+        volvo.gas(1);
+        double intY = volvo.getY();
+        volvo.move();
+        assertTrue(volvo.getY() > intY);
+    }
+
+    @Test
+    void testMoveRight() {
+        volvo.startEngine();
+        volvo.gas(1);
+        volvo.turnRight();
+        double intX = volvo.getX();
+        volvo.move();
+        assertTrue(volvo.getX() > intX);}
+
+    @Test
+    void testMoveDown() {
+        volvo.startEngine();
+        volvo.gas(1);
+        volvo.turnRight();
+        volvo.turnRight();
+        double intY = volvo.getY();
+        volvo.move();
+        assertTrue(volvo.getY() < intY);}
+
+
+    @Test
+    void testMoveLeft() {
+        volvo.startEngine();
+        volvo.turnLeft();
+        volvo.gas(1);
+        double intX = volvo.getX();
+        volvo.move();
+        assertTrue(volvo.getX() < intX);
+    }
+
+    //Checks that 4 left/right turns reset direction (default is UP)
+    @Test
+    void testRightCycle() {
+        volvo.turnRight();
+        volvo.turnRight();
+        volvo.turnRight();
+        volvo.turnRight();
+        volvo.startEngine();
+        volvo.gas(1);
+        double intY = volvo.getY();
+        volvo.move();
+        assertTrue(volvo.getY() > intY);
+    }
+
+    @Test
+    void testLeftCycle(){
+        volvo.turnLeft();
+        volvo.turnLeft();
+        volvo.turnLeft();
+        volvo.turnLeft();
+
+        volvo.startEngine();
+        volvo.gas(1);
+        double intY = volvo.getY();
+        volvo.move();
+        assertTrue(volvo.getY() > intY);
+    }
+
+    //Checks that turbo increases speed
+    @Test
+    void testSaabTurboON() {
+        Saab95 saab = new Saab95();
+        saab.startEngine();
+        saab.gas(1);
+
+        double noTurbo = saab.getCurrentSpeed();
+
+        saab.setTurboOn();
+        saab.gas(1);
+        assertTrue(noTurbo < saab.getCurrentSpeed());
+    }
+
+    //Checks that turbo off gives lower speed
+    @Test
+    void testSaabTurboOFF() {
+        Saab95 saab = new Saab95();
+        saab.startEngine();
+        saab.setTurboOn();
+        saab.gas(1);
+        double turboSpeed = saab.getCurrentSpeed();
+
+        saab.stopEngine();
+        saab.setTurboOff();
+        saab.startEngine();
+        saab.gas(1);
+        double noTurboSpeed = saab.getCurrentSpeed();
+
+        assertTrue(turboSpeed > noTurboSpeed);
+    }
+
+    //Checks volvo speed factor
+    @Test
+    void testVolvoSpeedFactor() {
+        Volvo240 volvo = new Volvo240();
+        volvo.startEngine();
+
+        double speed1 = volvo.getCurrentSpeed();
+        volvo.gas(1);
+        double speed2 = volvo.getCurrentSpeed();
+
+        double actIncrease = speed2 - speed1;
+        double expIncrease = volvo.getEnginePower() * 0.01 * 1.25;
+        assertEquals(expIncrease, actIncrease, 0.0001);
+    }
+
+    //sanity check for speed
+    @Test
+    void testSanity() {
+        //fails because gas still works even when engine is off
+        volvo.startEngine();
+        volvo.gas(0.5);
+        volvo.stopEngine();
+        double intSpeed = volvo.getCurrentSpeed();
+        volvo.gas(1);
+        assertEquals(intSpeed, volvo.getCurrentSpeed());
+
+    }
+
+    @Test
+    void testScaniaFlakStartsAtZero() {
+        assertEquals(0,scania.getFlakAngle());
+    }
+
+    @Test
+    void testScaniaFlakCannotSurpass70() {
+        scania.raiseFlak(100);
+        assertEquals(70,scania.getFlakAngle());
+    }
+
+    @Test
+    void testScaniaFlakCannotBeLessThanZero() {
+        scania.lowerFlak(10);
+        assertEquals(0, scania.getFlakAngle());
+    }
+
+    @Test
+    void testScaniaCannotChangeWhileMoving() {
+        scania.startEngine();
+        scania.gas(1);
+        scania.raiseFlak(10);
+
+        assertEquals(0, scania.getFlakAngle());
+    }
+
+    @Test
+    void testScaniaCannotMoveWithFlakUp() {
+        scania.raiseFlak(20);
+        scania.startEngine();
+        scania.gas(1);
+
+        double startY = scania.getY();
+        scania.move();
+
+        assertEquals(startY, scania.getY());
+
+    }
+
+    @Test
+    void testScaniaMoveWithFlakDown() {
+        scania.lowerFlak(scania.getFlakAngle());
+        scania.startEngine();
+        scania.gas(1);
+
+        double startY = scania.getY();
+        scania.move();
+        assertTrue(scania.getY() > startY, "Scania should move forward when flak is down");
+    }
+
+    @Test
+    void testRaiseFlakWhenEngineOff() {
+        scania.lowerFlak(scania.getFlakAngle());
+        scania.raiseFlak(30);
+
+        assertEquals(30,scania.getFlakAngle(), "Flak should raise when engine is off");
+    }
+
+    @Test
+    void testLowerFlakEngineOff() {
+        scania.raiseFlak(30);
+        scania.lowerFlak(20);
+
+        assertEquals(10, scania.getFlakAngle(), "Flak should lower correctly when engine is off");
+    }
+
+    @Test
+    void testEngineWillNotStartIfFlakIsUp() {
+        scania.raiseFlak(10);
+        scania.startEngine();
+
+        assertEquals(0, scania.getCurrentSpeed(),"Engine should not start if flak is up ");
+    }
+
+    @Test
+    void testGasDoesNotIncreaseSpeedIfFlakIsUp() {
+        scania.startEngine();
+        scania.stopEngine();
+
+        scania.raiseFlak(20);
+        scania.gas(1.0);
+
+        assertEquals(0,scania.getCurrentSpeed(), "Speed should not increase when gassing with flak up");
+    }
+
+    @Test
+    void testFlakLimits() {
+        scania.raiseFlak(100);
+        assertEquals(70,scania.getFlakAngle(), "Flak cannot exceed 70 degrees");
+
+        scania.lowerFlak(100);
+        assertEquals(0, scania.getFlakAngle(), "Flak cannot go below 0 degrees");
+    }
+
+    @Test
+    void testRampDownOnlyWhenStandingStill() {
+        transporter.startEngine();
+        transporter.gas(1);
+
+        transporter.lowerRamp();
+        assertFalse(transporter.getRampDown());
+
+        transporter.stopEngine();
+        transporter.lowerRamp();
+        assertTrue(transporter.getRampDown());
+
+    }
+
+    @Test
+    void testCarLoadWhenRampUp() {
+        transporter.loadCar(volvo);
+        assertNull(transporter.unloadCar());
+    }
+
+    @Test
+    void testCarLoadWhenRampDown () {
+        transporter.lowerRamp();
+
+        volvo.setX(transporter.getX());
+        volvo.setY(transporter.getY());
+
+        transporter.loadCar(volvo);
+        assertNotNull(transporter.unloadCar());
+    }
+
+    @Test
+    void testCannotLoadMoreThanMaxCars() {
+        transporter.lowerRamp();
+
+        volvo.setX(transporter.getX());
+        volvo.setY(transporter.getY());
+
+        saab.setX(transporter.getX());
+        saab.setY(transporter.getY());
+
+        transporter.loadCar(volvo);
+        transporter.loadCar(saab);
+
+        Car extraCar = new Volvo240();    //try loading third car
+        extraCar.setX(transporter.getX());
+        extraCar.setY(transporter.getY());
+
+        assertNotNull(transporter.unloadCar());
+        assertNotNull(transporter.unloadCar());
+        assertNull(transporter.unloadCar());
+
+    }
+
+    @Test
+    void testCannotLoadAnotherCarTransporter() {
+        transporter.lowerRamp();
+
+        CarTransporter otherTransporter = new CarTransporter();
+        otherTransporter.setX(transporter.getX());
+        otherTransporter.setY(transporter.getY());
+
+        transporter.loadCar(otherTransporter);
+
+        assertNull(transporter.unloadCar());
+
+    }
+
+    @Test
+    void testLoadedCarsMoveWithTransporter() {
+        transporter.lowerRamp();
+
+        volvo.setX(transporter.getX());
+        volvo.setY(transporter.getY());
+
+        transporter.loadCar(volvo);
+
+        transporter.raiseRamp();
+        transporter.startEngine();
+        transporter.gas(1);
+        transporter.move();
+
+        assertEquals(transporter.getX(), volvo.getX());
+        assertEquals(transporter.getY(),volvo.getY());
+
+    }
+
+    @Test
+    void testUnloadIsLastInFirstOut() {
+        transporter.lowerRamp();
+
+        volvo.setX(transporter.getX());
+        volvo.setY(transporter.getY());
+
+        saab.setX(transporter.getX());
+        saab.setY(transporter.getY());
+
+        transporter.loadCar(volvo);
+        transporter.loadCar(saab);
+
+        assertEquals(saab, transporter.unloadCar());
+        assertEquals(volvo, transporter.unloadCar());
+    }
+}
