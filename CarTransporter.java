@@ -2,7 +2,7 @@ import java.awt.*;
 import java.util.Stack;
 
 public class CarTransporter extends Car {
-    private boolean rampDown;                // true when ramp is down
+    private final Ramp ramp;
     private final int maxCars;               // maximum cars allowed
     private final Stack<Car> loadedCars;     // LIFO stack of cars
     private final double loadDistance;       // max distance to load a car
@@ -10,10 +10,10 @@ public class CarTransporter extends Car {
     // Flexible constructor
     public CarTransporter(String modelName, Color color, int maxCars, double loadDistance) {
         super(2, 1200, color, modelName);
-        this.rampDown = false;
         this.maxCars = maxCars;
         this.loadedCars = new Stack<>();
         this.loadDistance = loadDistance;
+        this.ramp = new Ramp(RampMode.Two_State, 1); // 0 is up and 1 is down
     }
 
     // Default constructor
@@ -23,20 +23,20 @@ public class CarTransporter extends Car {
 
     // Ramp controls
     public void raiseRamp() {
-        if (getCurrentSpeed() == 0) rampDown = false;
+        if (getCurrentSpeed() == 0) ramp.lower(1); // up is 0
     }
 
     public void lowerRamp() {
-        if (getCurrentSpeed() == 0) rampDown = true;
+        if (getCurrentSpeed() == 0) ramp.raise(1); // down is 1
     }
 
     public boolean isRampDown() {
-        return rampDown;
+        return ramp.isDown();
     }
 
     // Load a car
     public void loadCar(Car car) {
-        if (!rampDown) throw new IllegalStateException("Cannot load, ramp is up!");
+        if (!isRampDown()) throw new IllegalStateException("Cannot load, ramp is up!");
         if (loadedCars.size() >= maxCars) throw new IllegalStateException("Cannot load, transporter is full!");
         if (car == this) throw new IllegalStateException("Cannot load self");
         if (car instanceof CarTransporter) throw new IllegalStateException("Cannot load another transporter!");
@@ -49,7 +49,7 @@ public class CarTransporter extends Car {
 
     // Unload a car
     public Car unloadCar() {
-        if (!rampDown) throw new IllegalStateException("Cannot unload, ramp is up!");
+        if (!isRampDown()) throw new IllegalStateException("Cannot unload, ramp is up!");
         if (loadedCars.isEmpty()) throw new IllegalStateException("Cannot unload, no cars loaded!");
 
         Car car = loadedCars.pop();
@@ -61,7 +61,7 @@ public class CarTransporter extends Car {
     // Move transporter and update loaded cars
     @Override
     public void move() {
-        if (!rampDown) {
+        if (!isRampDown()) {
             super.move();
             for (Car car : loadedCars) {
                 car.setX(getX());
@@ -69,6 +69,7 @@ public class CarTransporter extends Car {
             }
         }
     }
+
 
     @Override
     protected double speedFactor() {

@@ -1,49 +1,44 @@
 import java.awt.*;
 
 public class Scania extends Car {
-    private double flakAngle;
+    private final Ramp flak;
 
     public Scania() {
         super(2, 770, Color.GREEN, "Scania");
-        this.flakAngle = 0;
+        flak = new Ramp(RampMode.Angle_based, 70);
     }
 
 
     public double getFlakAngle() {
-        return flakAngle;
+        return flak.getAngle();
     }
 
     public void raiseFlak(double angle) {
         if (getCurrentSpeed() != 0) return;
-        if (angle < 0) throw new IllegalArgumentException("Angle must be positive");
-        flakAngle = Math.min(flakAngle + angle,70);
+        flak.raise(angle);
     }
 
     public void lowerFlak(double angle) {
         if (getCurrentSpeed() != 0) return;
-        if (angle < 0) throw new IllegalArgumentException("Angle must be positive");
-        flakAngle = Math.max(flakAngle - angle,0);
+        flak.lower(angle);
+    }
+
+    public void raiseFlak() {
+        raiseFlak(1);
+    }
+
+    public void lowerFlak() {
+        lowerFlak(1);
     }
 
     @Override
     public void startEngine() {
-        if (flakAngle == 0) {
-            super.startEngine();
-        }
+        if (flak.isDown()) super.startEngine();
     }
 
     @Override
     public void gas(double amount) {
-        if (flakAngle == 0) {
-            super.gas(amount);
-        }
-    }
-
-    @Override
-    public void move() {
-        if (flakAngle == 0) {
-            super.move();
-        }
+        if (flak.isDown()) super.gas(amount);
     }
 
     @Override

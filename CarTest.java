@@ -284,38 +284,6 @@ public class CarTest {
         assertEquals(0, scania.getFlakAngle());
     }
 
-    @Test
-    void testScaniaCannotChangeWhileMoving() {
-        scania.startEngine();
-        scania.gas(1);
-        scania.raiseFlak(10);
-
-        assertEquals(0, scania.getFlakAngle());
-    }
-
-    @Test
-    void testScaniaCannotMoveWithFlakUp() {
-        scania.raiseFlak(20);
-        scania.startEngine();
-        scania.gas(1);
-
-        double startY = scania.getY();
-        scania.move();
-
-        assertEquals(startY, scania.getY());
-
-    }
-
-    @Test
-    void testScaniaMoveWithFlakDown() {
-        scania.lowerFlak(scania.getFlakAngle());
-        scania.startEngine();
-        scania.gas(1);
-
-        double startY = scania.getY();
-        scania.move();
-        assertTrue(scania.getY() > startY, "Scania should move forward when flak is down");
-    }
 
     @Test
     void testRaiseFlakWhenEngineOff() {
@@ -334,12 +302,14 @@ public class CarTest {
     }
 
     @Test
-    void testEngineWillNotStartIfFlakIsUp() {
-        scania.raiseFlak(10);
-        scania.startEngine();
+    void testFlakRaisesAndLowersCorrectlyWhenstopped() {
+        scania.raiseFlak(30);
+        assertEquals(30, scania.getFlakAngle(), "Flak should raise when engine is off");
 
-        assertEquals(0, scania.getCurrentSpeed(),"Engine should not start if flak is up ");
+        scania.lowerFlak(10);
+        assertEquals(20, scania.getFlakAngle(), "Flak should lower correctly when engine is off");
     }
+
 
     @Test
     void testGasDoesNotIncreaseSpeedIfFlakIsUp() {

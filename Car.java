@@ -33,6 +33,7 @@ public abstract class Car implements Movable{
         }
     }
 
+
     @Override
     public void turnLeft() {
         switch (direction) {
@@ -52,6 +53,7 @@ public abstract class Car implements Movable{
             case WEST -> direction = Direction.NORTH;
         }
     }
+
 
     public int getNrDoors() {
         return nrDoors;
