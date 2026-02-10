@@ -2,65 +2,68 @@ import java.awt.*;
 import java.util.Stack;
 
 public class CarTransporter extends Car {
-    private boolean rampDown;       //true when ramp is down, false otherwise
-    private final int maxCars;
-    private final Stack <Car> loadedCars;    // stack for last in, first out
-    private static final double LOAD_DISTANCE = 5.0;   // max distance for a car to be loaded
+    private boolean rampDown;                // true when ramp is down
+    private final int maxCars;               // maximum cars allowed
+    private final Stack<Car> loadedCars;     // LIFO stack of cars
+    private final double loadDistance;       // max distance to load a car
 
-    public CarTransporter() {
-        super(2, 1200,Color.DARK_GRAY, "AKFS Mercedes Atego Enclosed Vehicle Transporter");
+    // Flexible constructor
+    public CarTransporter(String modelName, Color color, int maxCars, double loadDistance) {
+        super(2, 1200, color, modelName);
         this.rampDown = false;
-        this.maxCars = 2;
+        this.maxCars = maxCars;
         this.loadedCars = new Stack<>();
-
+        this.loadDistance = loadDistance;
     }
 
+    // Default constructor
+    public CarTransporter() {
+        this("AKFS Mercedes Atego Enclosed Vehicle Transporter", Color.DARK_GRAY, 2, 5.0);
+    }
+
+    // Ramp controls
     public void raiseRamp() {
-        if (getCurrentSpeed() == 0) {
-            rampDown = false;
-        }
+        if (getCurrentSpeed() == 0) rampDown = false;
     }
 
     public void lowerRamp() {
-        if (getCurrentSpeed() == 0) {
-            rampDown = true;
-        }
+        if (getCurrentSpeed() == 0) rampDown = true;
     }
 
-    public boolean getRampDown() {
+    public boolean isRampDown() {
         return rampDown;
     }
 
+    // Load a car
     public void loadCar(Car car) {
-        if (!rampDown) return;
-        if (loadedCars.size() >= maxCars) return;
-        if (car == this) return;
-        if (car instanceof CarTransporter) return;
-        if (!isCloseEnough(car)) return;
+        if (!rampDown) throw new IllegalStateException("Cannot load, ramp is up!");
+        if (loadedCars.size() >= maxCars) throw new IllegalStateException("Cannot load, transporter is full!");
+        if (car == this) throw new IllegalStateException("Cannot load self");
+        if (car instanceof CarTransporter) throw new IllegalStateException("Cannot load another transporter!");
+        if (!isCloseEnough(car)) throw new IllegalStateException("Cannot load, car is too far!");
 
         loadedCars.push(car);
         car.setX(getX());
         car.setY(getY());
     }
 
+    // Unload a car
     public Car unloadCar() {
-        if (rampDown && !loadedCars.isEmpty()) {
-            Car car =  loadedCars.pop();
+        if (!rampDown) throw new IllegalStateException("Cannot unload, ramp is up!");
+        if (loadedCars.isEmpty()) throw new IllegalStateException("Cannot unload, no cars loaded!");
 
-            car.setX(getX());
-            car.setY(getY() -1);
-
-            return car;
-        }
-        return null;
+        Car car = loadedCars.pop();
+        car.setX(getX());
+        car.setY(getY() - 1);
+        return car;
     }
 
+    // Move transporter and update loaded cars
     @Override
     public void move() {
         if (!rampDown) {
             super.move();
-
-            for (Car car: loadedCars) {
+            for (Car car : loadedCars) {
                 car.setX(getX());
                 car.setY(getY());
             }
@@ -74,6 +77,22 @@ public class CarTransporter extends Car {
 
     private boolean isCloseEnough(Car car) {
         double distance = Math.hypot(getX() - car.getX(), getY() - car.getY());
-        return distance < LOAD_DISTANCE;
+        return distance <= loadDistance;
+    }
+
+    public int getNumberOfLoadedCars() {
+        return loadedCars.size();
+    }
+
+    public boolean isFull() {
+        return loadedCars.size() >= maxCars;
+    }
+
+    public boolean isEmpty() {
+        return loadedCars.isEmpty();
+    }
+
+    public int getMaxCars() {
+        return maxCars;
     }
 }

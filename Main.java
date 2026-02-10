@@ -1,7 +1,7 @@
 public class Main {
     public static void main(String[] args) {
 
-        Workshop<Volvo240> volvoWorkshop = new Workshop<>("Volvo", 3);
+        Workshop<Volvo240> volvoWorkshop = new Workshop<> (3);
         volvoWorkshop.addCar(new Volvo240());
         volvoWorkshop.addCar(new Volvo240());
 
@@ -9,7 +9,7 @@ public class Main {
         Volvo240 v = volvoWorkshop.removeCar();
         System.out.println("Current number of cars after removal: " + volvoWorkshop.getNumberOfCars());
 
-        Workshop<Saab95> saab95Workshop = new Workshop<>("Saab", 4);
+        Workshop<Saab95> saab95Workshop = new Workshop<>( 4);
         saab95Workshop.addCar(new Saab95());
         saab95Workshop.addCar(new Saab95());
         saab95Workshop.addCar(new Saab95());

@@ -14,13 +14,13 @@ public class Scania extends Car {
     }
 
     public void raiseFlak(double angle) {
-        if (getCurrentSpeed() != 0) throw new IllegalArgumentException("Cannot adjust flak while moving");
+        if (getCurrentSpeed() != 0) return;
         if (angle < 0) throw new IllegalArgumentException("Angle must be positive");
         flakAngle = Math.min(flakAngle + angle,70);
     }
 
     public void lowerFlak(double angle) {
-        if (getCurrentSpeed() != 0) throw new IllegalArgumentException("Cannot adjust flak while moving");
+        if (getCurrentSpeed() != 0) return;
         if (angle < 0) throw new IllegalArgumentException("Angle must be positive");
         flakAngle = Math.max(flakAngle - angle,0);
     }

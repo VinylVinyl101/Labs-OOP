@@ -20,6 +20,11 @@ public class CarTest {
         transporter = new CarTransporter();
     }
 
+    private void placeCarAtTransporter(Car car) {
+        car.setX(transporter.getX());
+        car.setY(transporter.getY());
+    }
+
     //Testing that the constructor creates a car with correct settings
     @Test
     void testConstructorAndGetters() {
@@ -362,51 +367,53 @@ public class CarTest {
         transporter.gas(1);
 
         transporter.lowerRamp();
-        assertFalse(transporter.getRampDown());
+        assertFalse(transporter.isRampDown());
 
         transporter.stopEngine();
         transporter.lowerRamp();
-        assertTrue(transporter.getRampDown());
+        assertTrue(transporter.isRampDown());
 
     }
 
     @Test
-    void testCarLoadWhenRampUp() {
-        transporter.loadCar(volvo);
-        assertNull(transporter.unloadCar());
+    void testCannotLoadWhenRampUp() {
+        placeCarAtTransporter(volvo);
+        assertThrows(IllegalStateException.class,() ->transporter.unloadCar());
     }
 
     @Test
-    void testCarLoadWhenRampDown () {
+    void testLoadAndUnloadWhenRampDown () {
         transporter.lowerRamp();
 
-        volvo.setX(transporter.getX());
-        volvo.setY(transporter.getY());
+        placeCarAtTransporter(volvo);
 
         transporter.loadCar(volvo);
-        assertNotNull(transporter.unloadCar());
+        Car unloaded = transporter.unloadCar();
+
+        assertEquals(volvo, unloaded);
     }
 
     @Test
     void testCannotLoadMoreThanMaxCars() {
         transporter.lowerRamp();
-
-        volvo.setX(transporter.getX());
-        volvo.setY(transporter.getY());
-
-        saab.setX(transporter.getX());
-        saab.setY(transporter.getY());
+        placeCarAtTransporter(volvo);
+        placeCarAtTransporter(saab);
 
         transporter.loadCar(volvo);
         transporter.loadCar(saab);
 
-        Car extraCar = new Volvo240();    //try loading third car
-        extraCar.setX(transporter.getX());
-        extraCar.setY(transporter.getY());
+        Car extraCar = new Volvo240();
+        placeCarAtTransporter(extraCar);
 
-        assertNotNull(transporter.unloadCar());
-        assertNotNull(transporter.unloadCar());
-        assertNull(transporter.unloadCar());
+        // Loading extra car should throw exception
+        assertThrows(IllegalStateException.class, () -> transporter.loadCar(extraCar));
+
+        // Unload in LIFO order
+        assertEquals(saab, transporter.unloadCar());
+        assertEquals(volvo, transporter.unloadCar());
+
+        // Transporter empty: unloading throws
+        assertThrows(IllegalStateException.class, () -> transporter.unloadCar());
 
     }
 
@@ -418,18 +425,14 @@ public class CarTest {
         otherTransporter.setX(transporter.getX());
         otherTransporter.setY(transporter.getY());
 
-        transporter.loadCar(otherTransporter);
-
-        assertNull(transporter.unloadCar());
+        assertThrows(IllegalStateException.class, () ->transporter.loadCar(otherTransporter));
 
     }
 
     @Test
     void testLoadedCarsMoveWithTransporter() {
         transporter.lowerRamp();
-
-        volvo.setX(transporter.getX());
-        volvo.setY(transporter.getY());
+        placeCarAtTransporter(volvo);
 
         transporter.loadCar(volvo);
 
@@ -446,16 +449,13 @@ public class CarTest {
     @Test
     void testUnloadIsLastInFirstOut() {
         transporter.lowerRamp();
-
-        volvo.setX(transporter.getX());
-        volvo.setY(transporter.getY());
-
-        saab.setX(transporter.getX());
-        saab.setY(transporter.getY());
+        placeCarAtTransporter(volvo);
+        placeCarAtTransporter(saab);
 
         transporter.loadCar(volvo);
         transporter.loadCar(saab);
 
+        //Last in, first out
         assertEquals(saab, transporter.unloadCar());
         assertEquals(volvo, transporter.unloadCar());
     }
